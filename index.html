@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you balance the budget?</title>
+<meta name="claude:search" content="Can you balance the budget? An interactive simulator of Canada's 2025–26 federal budget for students. Close the $39.3B deficit by cutting spending program by program, raising GST, income or corporate tax rates, or raising or introducing federal fees such as passport and national park fees. See the remaining deficit or surplus, public-service jobs eliminated, cost per household, and likely effects on services, with Learn more pointers to Auditor General and other reports. Debt interest and major legislated transfers are locked. Built on Government of Canada open data, with every assumption listed. Similar to a balance-the-budget game or budget calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F6F3,#121416);--card:light-dark(#FFFFFF,#1B1E22);--ink:light-dark(#16191D,#ECEDEE);--mute:light-dark(#565D66,#A7AEB7);
+--line:light-dark(#E2E2DC,#2C3036);--soft:light-dark(#FAFAF8,#16181B);--cut:light-dark(#A8480C,#F08C4A);--cutbg:light-dark(#FBF1E8,#2A1E15);
+--blue:light-dark(#1F4FA3,#7FA6EA);--bluebg:light-dark(#E6EDF8,#17233A);--warn:light-dark(#7A3407,#F4B37F);--warnbg:light-dark(#F6DFCB,#3A2615);
+--head:#16191D;--grp:light-dark(#EEF2F9,#141B27);--grphd:light-dark(#1F4FA3,#24406F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:'Space Grotesk',Inter,sans-serif}
+a{color:var(--blue)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--head);color:#fff;padding:20px 24px}
+header .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-end;justify-content:space-between}
+header h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+header p{margin:6px 0 0;color:#C9CDD3;max-width:720px;font-size:15px}
+header .yr{font-size:14px;color:#C9CDD3}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 24px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+main{flex:999 1 620px;display:flex;flex-direction:column;gap:16px}
+aside{flex:1 1 360px;display:flex;flex-direction:column;gap:14px}
+@media(min-width:1000px){aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overflow-x:hidden;padding-right:4px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h2{margin:0 0 10px;font-size:18px}
+.lbl{font-size:13px;color:var(--mute)}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:40px;line-height:1}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:44px}
+.search input{border:0;outline:0;background:transparent;flex:1;font-size:16px}
+.chip{height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip.ghost{background:transparent}
+.list{container-type:inline-size;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:clip}
+.grp{background:var(--grp);border-top:2px solid var(--blue);border-bottom:2px solid var(--blue)}
+.grp>.row.d{position:sticky;top:37px;z-index:1;background:var(--grphd);color:#fff;border-bottom:0}
+.grp>.row.d .desc,.grp>.row.d .r::before{color:#D5DEEE}.grp>.row.d .tog{background:transparent;color:#fff;border-color:#8FA6D6}
+.grp>.row.d.on .sv,.grp>.row.d.on .ps{color:#FFC59A}
+.grp>.row.d .chip{background:#fff;color:#16191D;border-color:#fff;font-weight:600}.grp>.row.d .dcut .lbl{color:#D5DEEE}
+.dcut{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.kids{margin-left:28px;border-left:3px solid var(--blue);background:var(--card)}
+.kids .row.p,.kids .row.cr,.kids .detail{padding-left:18px}
+.closer{display:flex;justify-content:flex-end;padding:8px 14px}
+.lockd{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.lockwhy{font-size:12px;color:var(--mute);font-style:italic;margin-top:2px}
+.hdr,.row{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 190px 84px 84px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.hdr{font-size:12px;font-weight:600;color:var(--mute);background:var(--soft);position:sticky;top:0;z-index:1}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.row.d{background:var(--card)}
+.row.d .nm{font-weight:600}
+.row.cr{display:block;background:var(--soft);font-size:13px;font-weight:600;color:var(--mute);padding:8px 14px 8px 44px}
+.row.p{padding-left:44px;font-size:14px}
+.row.on{background:var(--cutbg)}
+.nmw{display:flex;gap:8px;align-items:flex-start}
+.tog{flex:none;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;margin-top:-2px}
+.tog svg{transition:transform .15s}.tog[aria-expanded=true] svg{transform:rotate(90deg)}
+.desc{font-size:13px;color:var(--mute);font-weight:400;margin-top:2px}
+.info{border:0;background:none;padding:0 0 0 2px;color:var(--blue);font-size:13px;text-decoration:underline}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin:2px 4px 0 0;background:var(--warnbg);color:var(--warn)}
+.tag.b{background:var(--bluebg);color:var(--blue)}
+.tag.g{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.cut{display:flex;gap:8px;align-items:center}
+.cut input[type=range]{flex:1;accent-color:var(--cut);height:28px}
+.cut .pct{width:56px;height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);text-align:right;padding:0 6px;font-size:16px}
+.on .sv,.on .ps{color:var(--cut);font-weight:600}
+.more{padding:12px 14px;font-size:14px;color:var(--mute)}
+.detail{padding:4px 14px 14px 44px;border-bottom:1px solid var(--line);font-size:13px;background:var(--soft)}
+.mix{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0}
+.mixl{display:flex;flex-wrap:wrap;gap:4px 14px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.bar{height:12px;background:light-dark(#EDEDE8,#2A2E33);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--cut);max-width:100%}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:light-dark(#EDEDE8,#2A2E33)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.trio .num{font-size:24px;font-weight:700;line-height:1.1}
+.tabs{display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;height:48px;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:16px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--card)}
+.tabs .tsum{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:-2px}
+.tabs button{line-height:1.2;height:auto;min-height:52px;padding:6px 8px}
+[hidden]{display:none!important}
+.rev{display:flex;flex-direction:column;gap:16px}
+.rev h2{margin:0;font-size:18px}
+.rev .intro{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.lev{display:grid;grid-template-columns:minmax(0,1fr) 230px 96px;gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.lev .nm{font-weight:600}
+.lev .now{font-size:13px;color:var(--mute)}
+.lev .ctl{display:flex;flex-direction:column;gap:2px}
+.lev .ctl .val{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.lev input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+.lev .yld{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lev.on{background:var(--bluebg);margin:0 -18px;padding:14px 18px}
+.lev.on .yld{color:var(--blue)}
+.lev .yld .lbl{display:block;font-weight:400}
+.revsum{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-size:14px}
+.revsum .num{font-size:24px;font-weight:700;color:var(--blue)}
+@container (max-width:640px){.lev{grid-template-columns:minmax(0,1fr) 96px}.lev .ctl{grid-column:1/-1;order:5}}
+.revwrap{container-type:inline-size}
+.bal .big.def{color:var(--cut)}.bal .big.sur{color:var(--blue)}
+.ledger{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px;margin:12px 0 10px;font-variant-numeric:tabular-nums}
+.ledger .r{text-align:right}.ledger .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
+.bar2{display:flex;height:12px;border-radius:6px;overflow:hidden;background:light-dark(#EDEDE8,#2A2E33)}
+.lm{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline;font-size:13px;white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:min(520px,calc(100vw - 32px));padding:20px 22px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 8px;font-size:18px}
+dialog p{margin:0 0 10px;font-size:15px}
+dialog .x{float:right;margin:-6px -8px 0 8px;width:36px;height:36px;border:0;background:none;font-size:22px;line-height:1;color:var(--mute)}
+.fx{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.fx h3{margin:0;font-size:15px}
+.fx ul{margin:6px 0 0;padding-left:18px}
+.conf{font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px;background:var(--soft);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.ind{font-size:13px;margin-top:6px;padding:6px 8px;background:var(--soft);border-radius:6px}
+.asm{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 10px;align-items:center;font-size:13px}
+.asm input{height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 6px;text-align:right;font-size:16px;width:100%}
+.asm .why{grid-column:1/-1;color:var(--mute);margin:-2px 0 8px}
+.wide{max-width:1320px;margin:0 auto;padding:0 24px 48px}
+.wide .card{margin-top:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 32px}
+.src li{margin-bottom:6px}
+.empty{color:var(--mute);font-size:14px}
+details summary{cursor:pointer;font-weight:600}
+@container (max-width:820px){
+ .hdr{display:none}
+ .row{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px}
+ .row .nmw{grid-column:1/-1}
+ .row .cut,.row .dcut{grid-column:1/-1;order:5}
+ .row .r::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:400}
+ .row.p{padding-left:24px}.detail{padding-left:24px}
+ .grp>.row.d{top:0}.kids{margin-left:10px}
+ .row .r{text-align:left}
+}
+@media(max-width:760px){.big{font-size:34px}}
+#mbar{display:none}
+@media(max-width:999px){#mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--head);color:#fff;padding:10px 16px;gap:16px;align-items:center;justify-content:space-between;font-size:14px}#mbar a{color:#fff;font-weight:600}body{padding-bottom:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <div><h1>Can you balance the budget?</h1>
+ <p>In 2025–26 the federal government spent $39.3B more than it took in. Close the gap by cutting spending program by program, raising taxes and fees, or both. See what each choice saves, how many public-service jobs it eliminates, and what people might notice.</p></div>
+ <div class="yr">Government of Canada · actual spending, 2025–26</div>
+</div></header>
+
+<div class="wrap">
+<main>
+ <div class="tabs" role="tablist" aria-label="Ways to close the deficit">
+  <button role="tab" id="tab-cut" aria-controls="pan-cut" aria-selected="true">Cut spending<span class="tsum" id="tsCut">nothing cut yet</span></button>
+  <button role="tab" id="tab-rev" aria-controls="pan-rev" aria-selected="false" tabindex="-1">Raise taxes and fees<span class="tsum" id="tsRev">no increases yet</span></button>
+ </div>
+ <div id="pan-cut" role="tabpanel" aria-labelledby="tab-cut" style="display:flex;flex-direction:column;gap:16px">
+ <div class="tools">
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+   <input id="q" type="search" placeholder="Search departments or programs" aria-label="Search departments or programs"></label>
+ </div>
+ <div class="tools" aria-label="Quick scenarios">
+    <button class="chip ghost" id="pClear">Clear all cuts</button>
+  <button class="chip ghost" id="pCopy">Copy summary</button>
+  <span id="copyMsg" class="lbl" role="status"></span>
+ </div>
+ <div class="list" id="list" aria-live="off">
+  <div class="hdr"><div>Department / program</div><div class="r">Spending</div><div class="r">Staff (FTE)</div><div>Cut</div><div class="r">Saves</div><div class="r">Jobs cut</div></div>
+  <div class="more" id="loading">Loading 2025–26 spending data…</div>
+ </div>
+ <p class="lbl" id="count"></p>
+ </div>
+ <div id="pan-rev" role="tabpanel" aria-labelledby="tab-rev" class="revwrap" hidden></div>
+</main>
+
+<div id="mbar"><span><strong id="mBal">Deficit $39.3B</strong> · <strong id="mPos">0</strong> jobs eliminated</span><a href="#results">See results</a></div>
+<aside aria-label="Results" id="results">
+ <section class="card bal">
+  <h2 id="balH">Deficit</h2>
+  <div class="big def" id="bal">−$39.3B</div>
+  <div class="lbl" style="margin:4px 0 0" id="balSub"></div>
+  <div class="ledger">
+   <span>2025–26 deficit</span><span class="r">−$39.3B</span>
+   <span><span class="sw" style="background:var(--cut)"></span>Spending cuts</span><span class="r" id="lgCut">$0</span>
+   <span><span class="sw" style="background:var(--blue)"></span>Tax and fee increases</span><span class="r" id="lgRev">$0</span>
+   <span class="tot" id="lgResL">Still to close</span><span class="r tot" id="lgRes">−$39.3B</span>
+  </div>
+  <div class="bar2" aria-hidden="true"><div id="bCut" style="width:0;background:var(--cut)"></div><div id="bRev" style="width:0;background:var(--blue)"></div></div>
+  <p class="lbl" id="defTxt" style="margin:6px 0 0"></p>
+  <p class="lbl" id="revLossTxt" style="margin:6px 0 0"></p>
+  <p class="lbl" id="lockTxt" style="margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)"></p>
+ </section>
+
+ <section class="card">
+  <h2>Public-service jobs eliminated</h2>
+  <div class="big" id="pos">0</div>
+  <div class="lbl" id="posTxt" style="margin:4px 0 10px">full-time jobs, out of 432,749</div>
+  <div class="split" aria-hidden="true"><div id="sA" style="width:0;background:var(--blue)"></div><div id="sL" style="width:0;background:var(--cut)"></div></div>
+  <div class="mixl lbl" style="margin-top:6px"><span><span class="sw" style="background:var(--blue)"></span><span id="attr">0</span> by not replacing people who leave <a href="#a-attr">A2</a></span><span><span class="sw" style="background:var(--cut)"></span><span id="lay">0</span> layoffs of current staff</span></div>
+  <p class="lbl" id="ctr" style="margin:8px 0 0"></p>
+ </section>
+
+ <section class="card">
+  <h2>Where the money comes from</h2>
+  <div id="who" class="empty">Nothing cut yet.</div>
+ </section>
+
+ <section class="card">
+  <h2>What people might notice</h2>
+  <div id="fx" class="empty">Cut something to see likely effects.</div>
+ </section>
+</aside>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgH"><button class="x" id="dlgX" aria-label="Close">×</button><h2 id="dlgH"></h2><div id="dlgB"></div><p class="lbl" style="margin:12px 0 0">This is a lead for your own research. The report has not been checked against this tool.</p></dialog>
+
+<div class="wide">
+ <section class="card" id="assumptions">
+  <h2>Assumptions</h2>
+  <p style="margin:0 0 12px;font-size:14px;color:var(--mute)">Every result above rests on these fixed numbers. The confidence label says how sure the estimate is.</p>
+  <div class="cols" id="asm"></div>
+ </section>
+ <section class="card">
+  <h2>How this works, and what it leaves out</h2>
+  <div class="cols" style="font-size:14px">
+   <div><h3 style="font-size:15px;margin:0 0 4px">The numbers</h3>
+   <p style="margin:0 0 8px">Spending and staff are <strong>actual 2025–26</strong> figures for each program, from the Treasury Board's GC InfoBase open data (updated November 2026). The cost mix of each program (staff, contracts, operations, capital, payments out) comes from the same data's spending by type. Two large benefits that are paid outside department budgets, the Canada Child Benefit and Employment Insurance, come from the 2025–26 Annual Financial Report.</p>
+   <p style="margin:0">Department data adds up to about $535B. That is not the same as the government's accounting total of $566B, which also counts accruals, pension adjustments and Crown corporation results. The deficit used here is the official 2025–26 figure: <strong>$39.3B</strong>.</p></div>
+   <div><h3 style="font-size:15px;margin:0 0 4px">What it can't tell you</h3>
+   <ul style="margin:0;padding-left:18px">
+    <li>Which specific jobs or offices would go. Departments decide that.</li>
+    <li>Knock-on effects on the economy, such as spending by laid-off workers, or provinces filling gaps left by smaller transfers.</li>
+    <li>One-time costs: severance, early retirement and contract cancellation. These can eat up the first year's savings.</li>
+    <li>Exact service effects. Departments publish few service measures, and in 2012 most would not tell the Parliamentary Budget Officer how cuts affected services. The effects here are rough, labelled guesses.</li>
+   </ul></div>
+  </div>
+ </section>
+ <section class="card">
+  <h2>Words used here</h2>
+  <div class="cols" style="font-size:14px" id="gloss"></div>
+ </section>
+ <section class="card">
+  <h2>Sources</h2>
+  <ul class="src" id="src" style="font-size:14px;padding-left:18px;margin:0"></ul>
+ </section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=m=>{const a=Math.abs(m);const s=m<0?'−':'';if(a>=1000)return s+'$'+(a/1000).toFixed(a>=10000?1:2)+'B';if(a>=1)return s+'$'+a.toFixed(a>=100?0:1)+'M';if(a>0)return s+'$'+(a*1000).toFixed(0)+'K';return '$0'};
+const int=n=>Math.round(n).toLocaleString('en-CA');
+const fte=n=>n==null?'—':n>=10?int(n):n.toFixed(1);
+
+/* ---- Fixed figures (sources listed at the bottom) ---- */
+const DEFICIT=39316;          // $M, 2025-26 annual operating deficit (AFR 2025-26)
+const GST_REV=51810;          // $M, GST revenue 2025-26 (AFR Table 4)
+const PIT_REV=247735;         // $M, personal income tax 2025-26 (AFR Table 4)
+const CIT_REV=104241;         // $M, corporate income tax 2025-26 (AFR Table 4)
+
+/* ---- Adjustable assumptions ---- */
+const A={
+ attr:{id:'a-attr',lbl:'A2 · Staff who leave each year (%)',v:5,min:0,max:15,step:.5,conf:'Medium',
+  why:'Retirements and resignations. A cut is absorbed first by not replacing some of the people who leave.'},
+ yrs:{id:'a-yrs',lbl:'A3 · Years to phase cuts in',v:3,min:1,max:6,step:1,conf:'Chosen for this tool',
+  why:'The longer the phase-in, the more departures there are to absorb cuts, and the fewer layoffs.'},
+ fill:{id:'a-fill',lbl:'A4 · Share of departures that can be left unfilled (%)',v:50,min:0,max:100,step:5,conf:'Low',
+  why:'Some departing staff do work that must continue and will be replaced anyway.'},
+ rl:{id:'a-rl',lbl:'A5 · Tax lost per $1 cut from tax audits and collections ($)',v:3,min:0,max:8,step:.5,conf:'Low',
+  why:'Budget 2016 expected about $6 of extra revenue for each $1 of new CRA compliance funding ($444M → $2.6B over five years). Existing spending probably returns less, so this tool uses $3.'},
+ ctr:{id:'a-ctr',lbl:'A6 · Cost of one contractor job-year ($K)',v:180,min:80,max:400,step:10,conf:'Low',
+  why:'Used to turn cuts to professional-services contracts into private-sector jobs. A rough figure based on typical consulting day rates.'},
+ hh:{id:'a-hh',lbl:'A8 · Households in Canada (millions)',v:14.98,min:10,max:20,step:.01,conf:'Medium',
+  why:'2021 Census count of private households. There are more today, so the per-household figure slightly overstates the cost.'},
+ beh:{id:'a-beh',lbl:'A9 · Share of new tax and fee revenue lost as people respond (%)',v:10,min:0,max:60,step:5,conf:'Low',
+  why:'People may buy less, report less income or move profits abroad; fewer people may visit parks or apply for documents. Estimates vary a lot by tax, and corporate tax usually loses the most. One number is applied to every increase here.'},
+};
+
+/* ---- Back-office evidence (internal services categories) ---- */
+const BO={
+ ISS04:{t:'Human resources',fx:[['Hiring slows, so front-line vacancies stay open longer.','psc'],['Staffing, leave and pay problems take longer to fix, and staff are more reluctant to change jobs.','phoenix']]},
+ ISS07:{t:'IT',fx:[['Old systems are kept running longer, raising the risk of outages and slow online services.'],['New digital projects are delayed.','it']]},
+ ISS05:{t:'Finance',fx:[['Invoices and grant payments can be processed more slowly.'],['More admin work lands on program staff.','hmic']]},
+ ISS06:{t:'Records and access to information',fx:[['Access-to-information requests take longer.','info'],['Records are harder to find, so institutional memory erodes.','dfo']]},
+ ISS02:{t:'Communications',fx:[['Less frequent or thinner public updates, web content and media responses.'],['Slower translation of public material.']]},
+ ISS0Z:{t:'Procurement',fx:[['Contracts and purchases take longer to arrange.'],['More buying is done by non-specialists, which raises the risk of mistakes.','ombud']]},
+ ISS09:{t:'Equipment and supplies',fx:[['Slower replacement of equipment and vehicles.']]},
+ ISS08:{t:'Buildings',fx:[['Maintenance is deferred and office moves or repairs are slower. (No direct evidence found.)']]},
+ ISS03:{t:'Legal',fx:[['Slower legal review of contracts, rules and decisions. (No direct evidence found.)']]},
+ ISS01:{t:'Management and oversight',fx:[['Less internal audit and evaluation, so problems are caught later.'],['Large back-office reorganizations can cost more than they save if rushed.','phoenix']]},
+ ISS00:{t:'Back office (general)',fx:[['Back-office work tends to shift onto front-line staff, leaving them less time for the public.','hmic','ccpa'],['Over several years, losing experienced staff can weaken the public service\'s ability to advise and deliver.','clerk']]},
+};
+/* Leads: where students can look for evidence. Not checked for this tool. */
+const LEADS={
+ phoenix:['Phoenix pay system','pay administration, and what happens when back-office staff are cut before new systems work','the Phoenix pay system: the Auditor General\'s reports on Phoenix (2017 and 2018) and the Senate National Finance Committee\'s report (2018)'],
+ it:['Aging government IT','aging IT systems','the Auditor General\'s 2023 Report 7, "Modernizing Information Technology Systems"'],
+ ombud:['Procurement delays','procurement delays and capacity','the annual reports of the Office of the Procurement Ombud'],
+ info:['Access-to-information delays','access-to-information delays','the Information Commissioner\'s annual reports and special reports on timeliness'],
+ dfo:['Losing libraries and records','loss of libraries, records and expertise','news coverage of the 2013–14 closure of Fisheries and Oceans science libraries'],
+ hmic:['Back-office work shifting to the front line','back-office work shifting to front-line staff','HM Inspectorate of Constabulary\'s "Policing in Austerity" reports (UK, 2011–2014)'],
+ ccpa:['Accounts from federal workers','front-line accounts of the current cuts','the Canadian Centre for Policy Alternatives\' 2026 survey of federal workers (advocacy research)'],
+ clerk:['Long-term capacity','long-term effects on public-service capacity','the Clerk of the Privy Council\'s annual reports to the Prime Minister on the Public Service (late 1990s), which describe a "quiet crisis" after Program Review'],
+ pbo:['What departments disclosed','what departments did and didn\'t disclose about service effects of the 2012 cuts','Parliamentary Budget Officer reports on the 2012 Deficit Reduction Action Plan'],
+ psc:['How long hiring takes','how long federal hiring takes','the Public Service Commission\'s staffing data and annual reports'],
+};
+const lm=(...ids)=>ids.length?` <button class="lm" data-lead="${ids.join(' ')}">Learn more</button>`:'';
+
+/* ---- Revenue levers ---- */
+const pctf=v=>(+v).toFixed(1).replace(/\.0$/,'')+'%';
+const TAX=[
+ {k:'gst',n:'GST (federal sales tax)',d:'Charged on most things people buy. In provinces with HST, the federal 5% is part of the combined rate.',
+  now:'Now 5%. Brought in $51.8B in 2025–26.',cur:5,min:5,max:10,step:.5,fmt:pctf,y:v=>(v-5)*GST_REV/5},
+ {k:'pit',n:'Personal income tax',d:'Raise every federal income-tax rate by the same share.',
+  now:'Rates now run from 14% to 33%. Brought in $247.7B in 2025–26.',cur:0,min:0,max:25,step:1,fmt:v=>'+'+v+'%',
+  ex:v=>v?`The bottom rate would be ${(14*(1+v/100)).toFixed(1)}% and the top rate ${(33*(1+v/100)).toFixed(1)}%.`:'',y:v=>v/100*PIT_REV},
+ {k:'cit',n:'Corporate income tax',d:'The general federal rate on company profits. Small businesses pay a lower 9% rate.',
+  now:'Now 15%. Brought in $104.2B in 2025–26.',cur:15,min:15,max:21,step:.5,fmt:pctf,y:v=>(v-15)/15*CIT_REV},
+];
+/* Fees. vol = number paying per year. Where only revenue is known, vol = revenue ÷ fee, so raising the fee scales that revenue. */
+const FEES=[
+ {k:'pass',n:'Passport (adult, 10 years)',d:'The passport fee for an adult 10-year passport applied for in Canada.',now:'Passport fee now $135. Brought in $472.5M in 2024–25 (about 3.5 million passports).',
+  cur:135,vol:472.5e6/135,max:300,step:5,note:'The Passport Program already costs more to run ($724M) than its fees bring in ($643M).',c:'Fees report'},
+ {k:'park',n:'National park visitor fees',d:'Passes, camping and other fees paid by visitors to national parks and historic sites. The slider sets the adult Discovery Pass, which covers a year at all sites; day passes, camping and other visitor fees rise by the same share.',now:'Adult Discovery Pass now $83.50 (family $167.50). Visitor fees brought in $162.1M in 2024–25.',
+  cur:83.5,vol:162.057e6/83.5,max:200,step:2.5,note:'Entry was free in summer 2025 and 2026 under the Canada Strong Pass. Some commentators suggest a surcharge for foreign visitors, as the U.S. now charges.'},
+ {k:'eta',n:'eTA for visitors flying in',d:'Electronic Travel Authorization, required for visa-exempt visitors (for example from the UK or France) who fly to Canada. Americans don\'t need one.',now:'Now $7. About 3.4 million approved in 2025.',
+  cur:7,vol:3371700,max:40,step:1,note:'The U.S. raised its version to US$40 in 2025; the UK charges £16.',c:'Fees report'},
+ {k:'trv',n:'Visitor visa',d:'Temporary resident visa for visitors from countries that need one, such as India, China or Nigeria.',now:'Now $100, plus $85 for fingerprints. About 2.2 million approved in 2025.',
+  cur:100,vol:2185800,max:300,step:5,note:'Volumes are approvals; people who are refused also pay, so revenue may be higher.',c:'Fees report'},
+ {k:'study',n:'Study permit',d:'Paid by international students to study in Canada.',now:'Now $150. Brought in $110.7M in 2024–25.',
+  cur:150,vol:110.7e6/150,max:600,step:10,note:'Tuition, not this fee, is the main cost for international students. Caps on study permits since 2024 mean fewer applications.',c:'Fees report'},
+ {k:'work',n:'Work permit',d:'Paid by temporary foreign workers and others to work in Canada.',now:'Now $155. Brought in $150.7M in 2024–25.',
+  cur:155,vol:150.7e6/155,max:600,step:10,c:'Fees report'},
+ {k:'prf',n:'Right of Permanent Residence Fee',d:'Paid by most adults when they become permanent residents, on top of processing fees.',now:'Now $600. Brought in $166.7M in 2024–25.',
+  cur:600,vol:166.7e6/575,max:1500,step:25,note:'It was $975 until 2006, when the government cut it in half. Permanent residence fees cover only a small part of the program\'s cost.',c:'Fees report'},
+ {k:'citz',n:'Citizenship (adult)',d:'Processing fee ($530) plus Right of Citizenship fee ($123) for an adult applying to become a citizen.',now:'Now $653 in all. About 300,000 adults pay it each year (2024–25).',
+  cur:653,vol:30.2e6/100,max:1500,step:25,c:'Fees report'},
+ {k:'atsc',n:'Air travel security charge',d:'Added to every plane ticket to pay for airport security screening. The slider sets the one-way domestic charge; other routes rise by the same share.',now:'Domestic one-way now $9.46 (U.S. flights $16.08, overseas $34.42). Brought in $832M in 2024.',
+  cur:9.46,vol:832e6/9.46,max:20,step:.5,note:'Raised by a third in 2023. Airlines and airports argue it should be lowered.'},
+ {k:'pal',n:'Firearms licence',d:'Possession and Acquisition Licence for non-restricted guns such as hunting rifles. Licences last 5 years.',now:'Now $70.38 ($93.84 for restricted guns). Rises with inflation; $72.35 from March 31, 2027. About 2.5 million licence holders.',
+  cur:70.38,vol:2473661/5,max:200,step:5,note:'The yearly number is an estimate (licence holders ÷ 5 years). Some renewals are free, so revenue may be lower.',c:'Low'},
+];
+let lev={};            // lever key -> value (only when changed)
+const LV=()=>[...TAX,...FEES];
+const levVal=o=>lev[o.k]??o.cur;
+function feeYield(o,v){return (v-o.cur)*o.vol/1e6}
+function calcRev(){const b=1-A.beh.v/100;let tax=0,fee=0;for(const o of TAX)tax+=o.y(levVal(o));for(const o of FEES)fee+=feeYield(o,levVal(o));return{tax:tax*b,fee:fee*b,net:(tax+fee)*b,gross:tax+fee}}
+const dol=v=>'$'+(v>=100||v===Math.round(v)?Math.round(v).toLocaleString('en-CA'):v.toFixed(2));
+
+const GLOSS=[
+ ['FTE (full-time equivalent)','One full-time job for a year. Two half-time staff count as one FTE. National Defence and RCMP counts include uniformed members.'],
+ ['Jobs eliminated','Full-time jobs that would no longer exist. Some disappear by not replacing people who retire or quit; the rest are layoffs of current staff.'],
+ ['Operations','Spending on running programs: staff, contracts, buildings, travel, supplies.'],
+ ['Payments out (transfers)','Money paid to people (pensions, benefits), provinces (health transfer) or organizations (grants). Cutting these mostly affects whoever receives them, not public-service jobs.'],
+ ['Internal services','A department\'s back office: HR, finance, IT, legal, communications, buildings and procurement.'],
+ ['Core responsibility','The government\'s name for a department\'s main area of work. Programs are grouped under these.'],
+ ['Locked','Spending treated as off the table: debt interest, legal settlements, and big payments set in law that no government is realistically going to cut, such as Old Age Security and the Canada Health Transfer.'],
+ ['Set by law','Smaller payments set in legislation or agreements. You can cut them here, but it would need Parliament to change the law.'],
+ ['Crown corporation','A government-owned company, such as CBC or Canada Post. Only the federal funding it receives is shown here.'],
+];
+
+const SRC=[
+ ['GC InfoBase open datasets: federal programs, actual spending and FTEs, spending by type, results indicators (Treasury Board Secretariat, updated Nov. 2026)','https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f'],
+ ['Annual Financial Report of the Government of Canada, 2025–26: deficit, GST and income tax revenue, children\'s and EI benefits','https://www.canada.ca/en/department-finance/services/publications/annual-financial-report/2026.html'],
+ ['Personal and corporate income tax revenue: same Annual Financial Report, 2025–26 (Table 4)',''],
+ ['IRCC Fees Report 2024–25: fee amounts and revenue for passports, citizenship, permanent residence, study and work permits, eTA','https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/fees-report/2024-2025.html'],
+ ['IRCC deputy minister transition binder 2026, temporary immigration: 2025 eTA and visitor visa approvals','https://www.canada.ca/en/immigration-refugees-citizenship/corporate/transparency/transition-binders/deputy-minister-2026/temporary-immigration-visitors-canada.html'],
+ ['RCMP, Changes to service fees: firearms licence fees until and after March 31, 2027','https://rcmp.ca/en/firearms/changes-service-fees'],
+ ['CRA, Air Travellers Security Charge rates (effective May 1, 2024)','https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/atscrates/air-travellers-security-charge-atsc-rates.html'],
+ ['Parks Canada Agency financial statements 2024–25, note 8 (revenues): services of a non-regulatory nature, $162.1M. Discovery Pass prices from Parks Canada.',''],
+ ['Air Travellers Security Charge revenue of $832M in 2024: news report.',''],
+ ['Firearms licences per year: an estimate for this tool (about 2.5 million licence holders in the 2025 Commissioner of Firearms Report, divided by the 5-year licence term).',''],
+ ['Plain-language program descriptions were written for this tool from program names and spending data; they are not official text.',''],
+];
+
+let DATA=null, PROGS=[], BYK={}, LOCKED=null, TOTAL=0;
+let cuts={};            // key -> pct (0-100)
+let open=new Set(), det=new Set(), filt='all', q='', tab='cut';
+
+/* ---- Restore ---- */
+const SKEY='ft-sim-v1';
+const snap=()=>({cuts,lev,tab});
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(snap()))}catch(e){}}
+function restore(d){if(!d)return;if(d.cuts)cuts=d.cuts;if(d.lev)lev=d.lev;if(d.tab)tab=d.tab}
+try{restore(JSON.parse(localStorage.getItem(SKEY)||'null'))}catch(e){}
+window.claude?.hot?.snapshot?.(snap);
+
+/* ---- Model ---- */
+function tpShare(p){return (p.mx.transfers||0)+(p.mx.other||0)*0}
+function calc(){
+ const R={gross:0,rl:0,net:0,pos:0,abs:0,lay:0,ctrJobs:0,mix:{staff:0,contracts:0,ops:0,capital:0,transfers:0,other:0},cr:new Map(),iss:{},law:[],ei:0};
+ const capF=A.attr.v/100*A.yrs.v*A.fill.v/100;
+ for(const p of PROGS){
+  const c=(cuts[p.k]||0)/100; if(!c||p.lock)continue;
+  const amt=c*p.s; R.gross+=amt;
+  if(p.rl)R.rl+=amt*A.rl.v;
+  for(const g in R.mix)R.mix[g]+=amt*(p.mx[g]||0);
+  const ps=c*(p.f||0); R.pos+=ps;
+  const ab=Math.min(ps,(p.f||0)*capF); R.abs+=ab; R.lay+=ps-ab;
+  R.ctrJobs+=amt*(p.mx.contracts||0)*1000/A.ctr.v;
+  if(p.law)R.law.push(p);
+  if(p.ei)R.ei+=amt;
+  if(p.iss){R.iss[p.iss]=(R.iss[p.iss]||0)+amt}
+  else{const key=p.dc+'|'+p.cr;const o=R.cr.get(key)||{d:p.dept,cr:p.crObj,amt:0,pos:0,tp:0,cap:0,progs:[]};o.amt+=amt;o.pos+=ps;o.tp+=amt*(p.mx.transfers||0);o.cap+=amt*(p.mx.capital||0);o.progs.push(p);R.cr.set(key,o)}
+ }
+ R.net=R.gross-R.rl;
+ return R;
+}
+
+/* ---- Render: list ---- */
+function deptCut(d){let s=0,w=0;for(const c of d.crs)for(const p of c.ps){if(p.lock)continue;w+=p.s;s+=p.s*(cuts[p.k]||0)}return w?s/w:0}
+function deptSaves(d){let s=0,ps=0;for(const c of d.crs)for(const p of c.ps){if(p.lock)continue;const k=(cuts[p.k]||0)/100;s+=k*p.s;ps+=k*(p.f||0)}return[s,ps]}
+function matches(t){return !q||t.toLowerCase().includes(q)}
+function pKind(p){const t=p.mx.transfers||0;return t>=.5?'tp':'ops'}
+function visibleProgs(d){const dm=matches(d.n+' '+(d.d||''));const out=[];for(const c of d.crs)for(const p of c.ps){if(filt!=='all'&&pKind(p)!==filt)continue;if(dm||matches(p.n+' '+(p.d||'')+' '+c.n))out.push(p)}return out}
+
+const pv=v=>v>0&&v<10&&Math.abs(v-Math.round(v))>.05?(+v).toFixed(1):String(Math.round(v));
+function cutCtl(k,v,label,dis){
+ return `<div class="cut"><input type="range" min="0" max="100" step="0.1" value="${pv(v)}" data-k="${esc(k)}" aria-label="Cut ${esc(label)} (percent)"${dis?' disabled':''}><input class="pct" type="number" min="0" max="100" step="any" value="${pv(v)}" data-k="${esc(k)}" aria-label="Cut ${esc(label)}, percent"${dis?' disabled':''}><span class="lbl">%</span></div>`;
+}
+const MIXC={staff:'#1F4FA3',contracts:'#7C5CC4',ops:'#4F9A94',capital:'#C9A227',transfers:'#A8480C',debt:'#565D66',other:'#9AA1AA'};
+const MIXN={staff:'Staff',contracts:'Contracts and consultants',ops:'Other operations',capital:'Buildings and equipment',transfers:'Payments out',debt:'Interest',other:'Other payments'};
+function mixBar(mx){const e=Object.entries(mx).filter(([,v])=>v>.004);return `<div class="mix" aria-hidden="true">${e.map(([g,v])=>`<div style="width:${v*100}%;background:${MIXC[g]}"></div>`).join('')}</div><div class="mixl">${e.map(([g,v])=>`<span><span class="sw" style="background:${MIXC[g]}"></span>${MIXN[g]} ${Math.round(v*100)}%</span>`).join('')}</div>`}
+
+function tags(p){let t='';if(p.law)t+=`<span class="tag b">set by law</span>`;if(p.rl)t+=`<span class="tag">loses tax revenue</span>`;if(p.ei)t+=`<span class="tag b">premium-funded</span>`;if(p.iss)t+=`<span class="tag g">back office</span>`;if((p.mx.transfers||0)>=.5)t+=`<span class="tag g">mostly payments out</span>`;return t}
+
+function progRow(p){
+ const v=cuts[p.k]||0, on=v>0&&!p.lock, sv=v/100*p.s, ps=v/100*(p.f||0);
+ let h=`<div class="row p${on?' on':''}" data-row="${esc(p.k)}"><div class="nmw"><div><div>${esc(p.n)} <button class="info" data-det="${esc(p.k)}" aria-expanded="${det.has(p.k)}">${det.has(p.k)?'less':'about'}</button></div>${p.d?`<div class="desc">${esc(p.d)}</div>`:''}<div>${tags(p)}</div>${p.lock?`<div class="lockwhy">${esc(p.lock)}</div>`:''}</div></div>
+ <div class="r" data-l="Spending">${money(p.s)}</div><div class="r" data-l="Staff">${fte(p.f)}</div>${p.lock?`<div class="lockd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked</div>`:cutCtl(p.k,v,p.n,false)}
+ <div class="r sv" data-l="Saves" data-sv="${esc(p.k)}">${on?money(sv):'—'}</div><div class="r ps" data-l="Jobs cut" data-ps="${esc(p.k)}">${on&&p.f?int(ps):'—'}</div></div>`;
+ if(det.has(p.k)){
+  h+=`<div class="detail"><div class="lbl" style="margin-top:6px">How the money is spent</div>${mixBar(p.mx)}`;
+  if(p.law)h+=`<p style="margin:8px 0 0">Amounts are set by law or by agreements with provinces. Cutting this needs Parliament to change the law, usually with notice.</p>`;
+  if(p.rl)h+=`<p style="margin:8px 0 0">This work brings in tax money. Each $1 cut is assumed to lose $${A.rl.v} in taxes collected (<a href="#a-rl">A5</a>).</p>`;
+  if(p.ei)h+=`<p style="margin:8px 0 0">EI is paid for by premiums from workers and employers. By law, premiums are set so the EI account breaks even over seven years, so lower benefits would mostly turn into lower premiums, not a smaller deficit.</p>`;
+  if(!p.f&&!p.lock&&!p.dc.startsWith('AFR'))h+=`<p style="margin:8px 0 0">No staff count is reported. This is usually because the money goes to a Crown corporation, whose employees are not public servants.</p>`;
+  h+=`<p class="lbl" style="margin:8px 0 0">Code ${esc(p.k)} in GC InfoBase.</p></div>`;
+ }
+ return h;
+}
+function deptCount(d){let n=0,a=0;for(const c of d.crs)for(const p of c.ps){if(p.lock)continue;a++;if(cuts[p.k])n++}return[n,a]}
+function deptCutCell(d){const [n,a]=deptCount(d),isO=open.has(d.c);return `<div class="dcut" data-dcut="${esc(d.c)}"><button class="chip${isO?'':' ghost'}" data-open="${esc(d.c)}" style="height:40px">${isO?'Close':'Choose cuts'}</button><span class="lbl">${a?(n?`${n} of ${a} programs cut`:`${a} programs`):'all locked'}</span></div>`}
+function deptRow(d){
+ const [sv,ps]=deptSaves(d),on=sv>0,isO=open.has(d.c);
+ return `<div class="row d${on?' on':''}" data-drow="${esc(d.c)}"><div class="nmw"><button class="tog" data-open="${esc(d.c)}" aria-expanded="${isO}" aria-label="${isO?'Hide':'Show'} programs of ${esc(d.n)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div><div class="nm">${esc(d.n)}</div>${d.d?`<div class="desc">${esc(d.d)}</div>`:''}</div></div>
+ <div class="r" data-l="Spending">${money(d.s)}</div><div class="r" data-l="Staff">${d.f?int(d.f):'—'}</div>${deptCutCell(d)}
+ <div class="r sv" data-l="Saves" data-dsv="${esc(d.c)}">${on?money(sv):'—'}</div><div class="r ps" data-l="Jobs cut" data-dps="${esc(d.c)}">${on&&ps>=.5?int(ps):'—'}</div></div>`;
+}
+function renderList(){
+ const L=$('list');let h=`<div class="hdr"><div>Department / program</div><div class="r">Spending</div><div class="r">Staff (FTE)</div><div>Cut</div><div class="r">Saves</div><div class="r">Jobs cut</div></div>`;
+ let n=0;
+ for(const d of DATA.depts){
+  const vp=visibleProgs(d); if(!vp.length)continue; n++;
+  const isO=open.has(d.c)||q;
+  if(!isO){h+=deptRow(d);continue}
+  h+=`<div class="grp">`+deptRow(d)+`<div class="kids">`;
+  const set=new Set(vp.map(p=>p.k));
+  for(const c of d.crs){const ps=c.ps.filter(p=>set.has(p.k));if(!ps.length)continue;h+=`<div class="row cr">${esc(c.n)}${c.g?` · <span style="font-weight:400">Goal: ${esc(c.g[0])}</span>`:''}</div>`;for(const p of ps)h+=progRow(p)}
+  h+=`</div>`+(open.has(d.c)?`<div class="closer"><button class="chip" data-open="${esc(d.c)}">Close ${esc(d.n)}</button></div>`:'')+`</div>`;
+ }
+ if(!n)h+=`<div class="more">No matches.</div>`;
+ L.innerHTML=h;
+ $('count').textContent=`${n} of ${DATA.depts.length} departments and agencies shown · ${DATA.meta.n_programs.toLocaleString('en-CA')} programs in all · amounts per year`;
+}
+
+/* ---- Render: results ---- */
+function renderResults(){
+ const R=calc(), RV=calcRev();
+ const bal=-DEFICIT+R.net+RV.net, sur=bal>=0;
+ $('balH').textContent=sur?'Surplus':'Deficit';
+ const B=$('bal');B.textContent=(sur?'+':'')+money(bal);B.className='big '+(sur?'sur':'def');
+ $('balSub').textContent=sur?(bal<50?'You balanced the budget.':'You balanced the budget, with money left over.'):'';
+ $('lgCut').textContent=(R.net>0?'+':'')+money(R.net);$('lgRev').textContent=(RV.net>0?'+':'')+money(RV.net);
+ $('lgResL').textContent=sur?'Surplus':'Still to close';$('lgRes').textContent=(sur?'+':'')+money(bal);
+ const cw=Math.min(100,Math.max(0,R.net)/DEFICIT*100);$('bCut').style.width=cw+'%';$('bRev').style.width=Math.min(100-cw,Math.max(0,RV.net)/DEFICIT*100)+'%';
+ $('mBal').textContent=sur?'Surplus +'+money(bal):'Deficit '+money(-bal);
+ $('tsCut').textContent=R.net>0?'saves '+money(R.net):'nothing cut yet';$('tsRev').textContent=RV.net>0?'raises '+money(RV.net):'no increases yet';
+ if(LOCKED==null){LOCKED=0;TOTAL=0;for(const p of PROGS){TOTAL+=p.s;if(p.lock)LOCKED+=p.s}}
+ $('lockTxt').innerHTML=`${money(LOCKED)} of the ${money(TOTAL)} total (${Math.round(LOCKED/TOTAL*100)}%) is locked: debt interest, legal settlements and big payments set in law, such as Old Age Security. You are choosing from the remaining <strong>${money(TOTAL-LOCKED)}</strong>.`;
+ const pct=Math.max(0,(R.net+RV.net)/DEFICIT*100);
+ $('defTxt').innerHTML=pct>0?`You have closed <strong>${pct>=100?'all':pct.toFixed(pct<10?1:0)+'%'}</strong> of the 2025–26 deficit${pct>=100?'':' of $39.3B'}.`:`Use the two tabs on the left: cut spending, raise taxes and fees, or both.`;
+ $('revLossTxt').innerHTML=R.rl>0?`Includes <strong>${money(-R.rl)}</strong> of tax no longer collected because of cuts to tax audits and collections (<a href="#a-rl">A5</a>). Before that: ${money(R.gross)}.`:'';
+ patchRev(RV);
+ $('pos').textContent=int(R.pos);$('mPos').textContent=int(R.pos);
+ $('posTxt').textContent=`full-time jobs, out of ${int(DATA.meta.total_fte)} (${(R.pos/DATA.meta.total_fte*100).toFixed(1)}% of the public service)`;
+ $('attr').textContent=int(R.abs);$('lay').textContent=int(R.lay);
+ $('sA').style.width=(R.pos?R.abs/R.pos*100:0)+'%';$('sL').style.width=(R.pos?R.lay/R.pos*100:0)+'%';
+ $('ctr').innerHTML=R.ctrJobs>=1?`Plus about <strong>${int(R.ctrJobs)}</strong> private contractor jobs, from ${money(R.mix.contracts)} less spent on consultants and contractors (<a href="#a-ctr">A6</a>). Low confidence.`:'';
+ // where it comes from
+ if(R.gross<=0){$('who').innerHTML='<span class="empty">Nothing cut yet.</span>'}
+ else{
+  const rows=[['staff','Public-service pay and benefits'],['contracts','Consultants and contractors'],['ops','Travel, rent, supplies, maintenance'],['capital','Buildings and equipment (delayed or cancelled)'],['transfers','Payments to people, provinces and organizations'],['other','Other payments']].filter(([k])=>R.mix[k]>.05);
+  let h=rows.map(([k,l])=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${l}</span><strong>${money(R.mix[k])}</strong></div><div class="bar" style="height:8px"><div style="width:${R.mix[k]/R.gross*100}%;background:${MIXC[k]}"></div></div></div>`).join('');
+  h+=`<p class="lbl" style="margin:4px 0 0">Assumes each program cuts every type of cost by the same share (<a href="#a-prop">A1</a>).</p>`;
+  if(R.law.length)h+=`<p style="font-size:13px;margin:8px 0 0"><span class="tag b">set by law</span> ${R.law.length} of your cuts need a change in law or federal-provincial agreements: ${R.law.slice(0,4).map(p=>esc(p.n)).join(', ')}${R.law.length>4?'…':''}.</p>`;
+  if(R.ei)h+=`<p style="font-size:13px;margin:8px 0 0"><span class="tag b">premium-funded</span> Your ${money(R.ei)} EI cut would mostly return to workers and employers as lower premiums over time.</p>`;
+  $('who').innerHTML=h;
+ }
+ // effects
+ const fx=[];
+ const crs=[...R.cr.values()].sort((a,b)=>b.amt-a.amt);
+ for(const o of crs.slice(0,8)){
+  const crF=o.cr.ps.reduce((s,p)=>s+(p.f||0),0), share=crF?o.pos/crF:0;
+  let li=[];
+  if(o.tp>.5)li.push(`${money(o.tp)} less paid out to ${recip(o)}.`);
+  if(share>=.005)li.push(`About ${Math.round(share*100)||'<1'}% fewer staff in this area. Work that depends on staff time (processing, inspections, answering calls) would likely slow by a similar share, unless demand falls or productivity rises.`);
+  if(o.cap>.5)li.push(`${money(o.cap)} less for buildings and equipment: projects delayed or cancelled.`);
+  let ind='';
+  const svc=(o.cr.ind||[]).filter(i=>i.a).slice(0,2);
+  if(svc.length&&share>=.005)ind=`<div class="lbl" style="margin-top:6px">Measured today (2025–26):</div>`+svc.map(i=>`<div class="ind">${esc(i.n)}: <strong>${esc(i.a)}</strong>${i.t?` (target ${esc(i.t)})`:''}</div>`).join('');
+  fx.push(`<div class="fx"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3>${esc(o.cr.n)}<span class="lbl" style="font-weight:400"> · ${esc(o.d.n)}</span></h3><span class="conf">${share>=.005?'Low confidence':'Direct'}</span></div><ul>${li.map(x=>`<li style="font-size:14px">${x}</li>`).join('')}</ul>${ind}</div>`);
+ }
+ const issK=Object.keys(R.iss).sort((a,b)=>R.iss[b]-R.iss[a]);
+ if(issK.length){
+  const tot=issK.reduce((s,k)=>s+R.iss[k],0);
+  fx.unshift(`<div class="fx"><div style="display:flex;justify-content:space-between;gap:8px"><h3>Back offices: ${money(tot)} cut</h3><span class="conf">Low confidence</span></div>
+  <p style="font-size:14px;margin:6px 0 0">Back offices have no public service standards, so effects can't be measured directly.${lm('pbo')} Past cuts in Canada and elsewhere point to these kinds of effects:</p>
+  <ul>${issK.slice(0,5).map(k=>`<li style="font-size:14px"><strong>${esc(BO[k]?.t||'Back office')}</strong> (${money(R.iss[k])}): ${(BO[k]||BO.ISS00).fx.map(([t,...l])=>esc(t)+lm(...l)).join(' ')}</li>`).join('')}${issK.slice(0,5).includes('ISS00')?'':`<li style="font-size:14px">${BO.ISS00.fx.map(([t,...l])=>esc(t)+lm(...l)).join(' ')}</li>`}</ul></div>`);
+ }
+ $('fx').innerHTML=fx.length?fx.join('')+(crs.length>8?`<p class="lbl" style="margin:10px 0 0">…and ${crs.length-8} more areas.</p>`:''):'<span class="empty">Cut something to see likely effects.</span>';
+}
+function recip(o){const n=(o.cr.n+' '+o.progs.map(p=>p.n+' '+(p.d||'')).join(' ')).toLowerCase();
+ if(/immigra|refugee|newcomer|settle|asylum/.test(n))return 'newcomers, refugees and the organizations and provinces that serve them';
+ if(/provinc|territor|equalization|health transfer/.test(n))return 'provinces, territories or communities';
+ if(/senior|old age|child|famil|veteran|student|disabilit|benefit|income/.test(n))return 'the people who receive these benefits';
+ if(/first nation|indigenous|inuit/.test(n))return 'First Nations, Inuit and Indigenous organizations';
+ if(/research|science|universit/.test(n))return 'researchers and universities';
+ if(/business|industr|innovation|export|farm/.test(n))return 'businesses and farmers';
+ return 'recipients (people, organizations or other governments)'}
+
+/* ---- Light updates while dragging ---- */
+function patch(){
+ for(const d of DATA.depts){const [sv,ps]=deptSaves(d);const a=document.querySelector(`[data-dsv="${CSS.escape(d.c)}"]`);if(!a)continue;a.textContent=sv>0?money(sv):'—';document.querySelector(`[data-dps="${CSS.escape(d.c)}"]`).textContent=sv>0&&ps>=.5?int(ps):'—';
+  const row=document.querySelector(`[data-drow="${CSS.escape(d.c)}"]`);row.classList.toggle('on',sv>0);
+  const [n,al]=deptCount(d);const lb=row.querySelector('.dcut .lbl');if(lb)lb.textContent=al?(n?`${n} of ${al} programs cut`:`${al} programs`):'all locked'}
+ for(const el of document.querySelectorAll('[data-row]')){const p=BYK[el.dataset.row];const v=cuts[p.k]||0;const on=v>0&&!p.lock;el.classList.toggle('on',on);
+  el.querySelector('[data-sv]').textContent=on?money(v/100*p.s):'—';el.querySelector('[data-ps]').textContent=on&&p.f?int(v/100*p.f):'—';
+  for(const i of el.querySelectorAll('.cut input'))if(document.activeElement!==i)i.value=pv(v)}
+ renderResults();save();
+}
+function setCut(k,v){v=Math.round(Math.max(0,Math.min(100,+v||0))*10)/10;
+ if(k.startsWith('D:')){const d=DATA.depts.find(x=>x.c===k.slice(2));for(const c of d.crs)for(const p of c.ps)if(!p.lock){if(v)cuts[p.k]=v;else delete cuts[p.k]}}
+ else{if(v)cuts[k]=v;else delete cuts[k]}
+}
+
+/* ---- Assumptions, glossary, sources ---- */
+function renderStatic(){
+ $('asm').innerHTML=`<div class="asm" id="a-prop"><div><strong>A1 · Cuts are spread evenly</strong> <span class="conf">Simplification</span></div><div class="r"></div><div class="why">A program cut by 10% cuts 10% of each kind of cost, including 10% of its staff. In practice departments often protect payments and cut operations or vacant positions first.</div></div>`+
+ Object.entries(A).filter(([k])=>k!=='hh'&&k!=='beh').map(([k,o])=>`<div class="asm" id="${o.id}"><div><strong>${esc(o.lbl)}</strong> <span class="conf">${esc(o.conf)}</span></div><div class="r"><strong class="num" style="font-size:18px">${o.v}</strong></div><div class="why">${esc(o.why)}</div></div>`).join('')+
+ `<div class="asm" id="a-gst"><div><strong>A7 · Tax increases are simple scaling</strong> <span class="conf">Medium</span></div><div class="r"></div><div class="why">Each tax's 2025–26 revenue is scaled by the rate change. 1 GST point ≈ $10.4B ($51.8B ÷ 5). Raising income-tax rates by 10% raises 10% more of the $247.7B. Each corporate point ≈ $6.9B ($104.2B ÷ 15), which assumes small-business rates rise by the same share. A9 then takes off a share for changes in behaviour.</div></div>`+
+  Object.entries(A).filter(([k])=>k==='hh'||k==='beh').map(([k,o])=>`<div class="asm" id="${o.id}"><div><strong>${esc(o.lbl)}</strong> <span class="conf">${esc(o.conf)}</span></div><div class="r"><strong class="num" style="font-size:18px">${o.v}</strong></div><div class="why">${esc(o.why)}</div></div>`).join('');
+ $('gloss').innerHTML=GLOSS.map(([t,d])=>`<p style="margin:0"><strong>${esc(t)}.</strong> ${esc(d)}</p>`).join('');
+ $('src').innerHTML=SRC.map(([t,u])=>`<li>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}</li>`).join('')+`<li>Leads for researching the effects of back-office cuts (not checked for this tool):<ul style="margin:6px 0 0">${Object.values(LEADS).map(([,a,b])=>`<li>On ${esc(a)}, see ${esc(b)}.</li>`).join('')}</ul></li>`;
+}
+
+/* ---- Events ---- */
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k){setCut(t.dataset.k,t.value);const sib=t.parentElement.querySelectorAll('input');for(const s of sib)if(s!==t)s.value=t.value;patch()}
+ else if(t.dataset.r){const o=LV().find(x=>x.k===t.dataset.r);const v=+t.value;if(v===o.cur)delete lev[o.k];else lev[o.k]=v;renderResults();save()}
+ else if(t.id==='q'){q=t.value.trim().toLowerCase();renderList()}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open){const c=b.dataset.open,was=open.has(c);was?open.delete(c):open.add(c);renderList();const t=document.querySelector(`[data-open="${CSS.escape(c)}"]`);t?.focus({preventScroll:true});if(was){const r=document.querySelector(`[data-drow="${CSS.escape(c)}"]`);if(r&&r.getBoundingClientRect().top<0)r.scrollIntoView({block:'start'})}}
+ else if(b.dataset.det){const k=b.dataset.det;det.has(k)?det.delete(k):det.add(k);renderList();document.querySelector(`[data-det="${CSS.escape(k)}"]`)?.focus()}
+ else if(b.dataset.f){filt=b.dataset.f;for(const x of document.querySelectorAll('[data-f]'))x.setAttribute('aria-pressed',x===b);renderList()}
+ else if(b.id==='pClear'){cuts={};renderList();patch()}
+ else if(b.id==='pCopy'){copySummary()}
+ else if(b.role==='tab'||b.getAttribute('role')==='tab'){setTab(b.id==='tab-rev'?'rev':'cut')}
+ else if(b.id==='rvReset'){lev={};renderRev();renderResults();save()}
+ else if(b.dataset.lead){showLead(b.dataset.lead.split(' '),b)}
+ else if(b.id==='dlgX'){$('dlg').close()}
+});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.getAttribute&&t.getAttribute('role')==='tab'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=tab==='cut'?'rev':'cut';setTab(n);$('tab-'+n).focus();e.preventDefault()}});
+function setTab(t){tab=t;for(const x of ['cut','rev']){const on=x===t;const b=$('tab-'+x);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('pan-'+x).hidden=!on}save()}
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+function showLead(ids,from){const L=ids.map(i=>LEADS[i]).filter(Boolean);if(!L.length)return;
+ $('dlgH').textContent=L.length>1?'Where to look':L[0][0];
+ $('dlgB').innerHTML=L.map(([,a,b])=>`<p>On ${esc(a)}, see ${esc(b)}.</p>`).join('');
+ const d=$('dlg');d.showModal();d.addEventListener('close',()=>from?.focus(),{once:true})}
+
+/* ---- Render: revenue tab ---- */
+function levRow(o,fee){const v=levVal(o);
+ return `<div class="lev" data-lev="${esc(o.k)}"><div><div class="nm">${esc(o.n)}${o.intro?' <span class="tag b">new fee</span>':''}</div><div class="desc">${esc(o.d)}</div><div class="now">${esc(o.now)}${o.c==='Low'?' <span class="conf">Low confidence</span>':''}</div>${o.ex?`<div class="now" data-ex></div>`:''}${o.note?`<div class="lockwhy">${esc(o.note)}</div>`:''}</div>
+ <div class="ctl"><span class="val" data-val>${fee?dol(v):o.fmt(v)}</span><input type="range" min="${o.min??o.cur}" max="${o.max}" step="${o.step}" value="${v}" data-r="${esc(o.k)}" aria-label="${esc(o.n)}${fee?' fee in dollars':' rate'}"></div>
+ <div class="yld" data-y>—</div></div>`}
+function renderRev(){
+ $('pan-rev').innerHTML=`<div class="rev">
+ <section class="card"><h2>Raise taxes</h2><p class="intro">Drag a rate up and see what it brings in. Estimates scale 2025–26 revenue (<a href="#a-gst">A7</a>), then subtract a share for people changing what they do (<a href="#a-beh">A9</a>).</p>
+ ${TAX.map(o=>levRow(o,false)).join('')}
+ <div class="revsum" style="border-top:1px solid var(--line);padding-top:12px"><span>Taxes raise <span class="num" id="rvTax">$0</span> a year</span><span id="rvHh" class="lbl"></span></div></section>
+ <section class="card"><h2>Raise or add fees</h2><p class="intro">Fees people pay for federal services. Many are meant to cover the cost of the service, so raising them well above cost would be controversial and might need a change in law.</p>
+ ${FEES.map(o=>levRow(o,true)).join('')}
+ <p class="lbl" style="margin:10px 0 0">Fee amounts and revenue come from department fee reports and financial statements for 2024–25, and travel volumes for 2025. Where only total revenue is known, raising the fee scales that revenue. See Sources.</p>
+ <div class="revsum" style="border-top:1px solid var(--line);padding-top:12px"><span>Fees raise <span class="num" id="rvFee">$0</span> a year</span><span class="lbl">Many are paid by visitors, students and newcomers rather than by households here.</span></div></section>
+ <div class="tools"><button class="chip ghost" id="rvReset">Reset taxes and fees</button></div></div>`;
+}
+function patchRev(RV){if(!$('rvTax'))return;const b=1-A.beh.v/100;
+ for(const o of LV()){const el=document.querySelector(`[data-lev="${CSS.escape(o.k)}"]`);if(!el)continue;const fee=FEES.includes(o),v=levVal(o);
+  const y=(fee?feeYield(o,v):o.y(v))*b;el.classList.toggle('on',y>0.05);
+  el.querySelector('[data-val]').textContent=fee?dol(v):o.fmt(v);
+  const i=el.querySelector('input');if(document.activeElement!==i)i.value=v;
+  if(o.ex)el.querySelector('[data-ex]').textContent=o.ex(v);
+  el.querySelector('[data-y]').innerHTML=y>0.05?`+${money(y)}<span class="lbl">a year</span>`:'—'}
+ $('rvTax').textContent=money(RV.tax);$('rvFee').textContent=money(RV.fee);
+ $('rvHh').innerHTML=RV.tax>0?`About <strong>$${int(RV.tax/A.hh.v)}</strong> per household a year, on average (<a href="#a-hh">A8</a>). Corporate tax is paid partly by workers, customers and shareholders, some of them outside Canada.`:'';
+}
+
+function copySummary(){const R=calc();const top=Object.entries(cuts).map(([k,v])=>[BYK[k],v]).filter(([p])=>p&&!p.lock).sort((a,b)=>b[1]/100*b[0].s-a[1]/100*a[0].s).slice(0,10);
+ const RV=calcRev(),bal=-DEFICIT+R.net+RV.net,b=1-A.beh.v/100;
+ const lv=LV().filter(o=>lev[o.k]!=null&&lev[o.k]!==o.cur).map(o=>{const f=FEES.includes(o),v=levVal(o);return `- ${o.n}: ${f?dol(o.cur):o.fmt(o.cur)} → ${f?dol(v):o.fmt(v)} = +${money((f?feeYield(o,v):o.y(v))*b)}`});
+ const t=`Can you balance the budget? My plan (2025–26 federal data)\n${bal>=0?'Surplus: +'+money(bal):'Deficit left: '+money(-bal)} (started at −$39.3B)\nSpending cuts save ${money(R.net)} a year\nTax and fee increases raise ${money(RV.net)} a year\nPublic-service jobs eliminated: ${int(R.pos)} (${int(R.lay)} layoffs of current staff)\n`+(top.length?'Biggest cuts:\n'+top.map(([p,v])=>`- ${p.n} (${p.dept.n}): −${v}% = ${money(v/100*p.s)}`).join('\n')+'\n':'')+(lv.length?'Tax and fee changes:\n'+lv.join('\n'):'');
+ navigator.clipboard.writeText(t).then(()=>{$('copyMsg').textContent='Copied.'},()=>{$('copyMsg').textContent='Copy was blocked by the browser.'});setTimeout(()=>$('copyMsg').textContent='',3000)}
+
+/* ---- Boot ---- */
+async function boot(){
+ renderStatic();
+ try{
+  const res=await fetch('data.json');DATA=await res.json();
+ }catch(err){$('loading').textContent='Could not load the spending data. Try reloading the page.';return}
+ for(const d of DATA.depts)for(const c of d.crs){for(const p of c.ps){p.dc=d.c;p.dept=d;p.cr=c.n;p.crObj=c;PROGS.push(p);BYK[p.k]=p}}
+ for(const k in cuts)if(!BYK[k])delete cuts[k];
+ renderList();renderRev();setTab(tab);renderResults();
+}
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(d=>{if(d&&d.cuts)restore(d);boot()});else boot();
+}
+</script>
+</body>
+</html>
